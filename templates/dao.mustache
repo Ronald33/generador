@@ -1,0 +1,102 @@
+<?php
+class {{@className}}DAO
+{
+    private static $table = '{{@tableName}}';
+    private static $pk = '{{@fields.primaryKey.rawName}}';
+
+    public static function getSelectedFields($alias = NULL, $prefix = '')
+    {
+        $alias = $alias ? $alias . '.' : '';
+
+        return [
+            $alias . '{{@fields.primaryKey.rawName}}' => $prefix . 'id',
+            {{#@fields.primitives}}
+            {{#is_date}}'UNIX_TIMESTAMP(' . $alias . '{{rawName}})' => $prefix . '{{propertyName}}',{{/is_date}}{{^is_date}}$alias . '{{rawName}}' => $prefix . '{{propertyName}}',{{/is_date}}
+            {{/@fields.primitives}}
+            {{#@fields.objects}}
+            $alias . '{{rawName}}' => $prefix . '{{objectName}}_id',
+            {{/@fields.objects}}
+        ];
+    }
+
+    private static function getFieldsToInsert({{@className}} ${{@objectName}})
+    {
+        $fields = 
+        [
+            {{#@fields.primitives}}
+            '{{rawName}}' => {{#is_date}}{{#allowNull}}${{@objectName}}->get{{PropertyName}}() == NULL ? NULL : Helper::getDateTimeFromTimestamp(${{@objectName}}->get{{PropertyName}}()), {{/allowNull}}{{^allowNull}}Helper::getDateTimeFromTimestamp(${{@objectName}}->get{{PropertyName}}()), {{/allowNull}}{{/is_date}}{{^is_date}}${{@objectName}}->get{{PropertyName}}(),{{/is_date}}
+            {{/@fields.primitives}}
+            {{#@fields.objects}}
+            '{{rawName}}' => {{#allowNull}}${{@objectName}}->get{{ObjectName}}() instanceof {{className}} ? ${{@objectName}}->get{{ObjectName}}()->getId() : null{{/allowNull}}{{^allowNull}}${{@objectName}}->get{{ObjectName}}()->getId(){{/allowNull}}, 
+            {{/@fields.objects}}
+        ];
+
+        return $fields;
+    }
+
+    private function processRow(&$row, $key, $params = [])
+    {
+        $row->id = (int) $row->id;
+        {{#@fields.primitives}}
+        {{#is_int}}$row->{{propertyName}} = (int) $row->{{propertyName}};{{/is_int}}
+        {{#is_tinyint}}$row->{{propertyName}} = (bool) $row->{{propertyName}};{{/is_tinyint}}
+        {{/@fields.primitives}}
+
+        $cast = isset($params['cast']) ? $params['cast'] : false;
+        {{#@isComposite}}
+        $set_sub_items = isset($params['set_sub_items']) ? $params['set_sub_items'] : false;
+
+        if($set_sub_items)
+        {
+            {{#@fields.objects}}{{^allowNull}}
+            ${{objectName}}DAO = new {{className}}DAO();
+            $row->{{objectName}} = ${{objectName}}DAO->selectById($row->{{objectName}}_id, false);
+            {{/allowNull}}{{/@fields.objects}}
+
+            {{#@fields.objects}}{{#allowNull}}
+            if(isset($row->{{objectName}}_id))
+            {
+                ${{objectName}}DAO = new {{className}}DAO();
+                $row->{{objectName}} = ${{objectName}}DAO->selectById($row->{{objectName}}_id, false);
+            }
+            else { $row->{{objectName}} = null; }
+            {{/allowNull}}{{/@fields.objects}}
+
+            {{#@fields.objects}}
+            unset($row->{{objectName}}_id);
+            {{/@fields.objects}}
+        }
+        {{/@isComposite}}
+
+        if($cast) { $row = {{@className}}Helper::castTo{{@className}}($row{{#@isComposite}}, $set_sub_items{{/@isComposite}}, $row->id); }
+    }
+
+    public function selectAll($cast = true{{#@isComposite}}, $set_sub_items = true{{/@isComposite}})
+    {
+        $results = Repository::getDB()->select(self::$table, self::getSelectedFields(), '', [], 'ORDER BY ' . self::$pk . ' DESC');
+        array_walk($results, [$this, 'processRow'], ['cast' => $cast{{#@isComposite}}, 'set_sub_items' => $set_sub_items{{/@isComposite}}]);
+        return ['data' => $results, 'total' => sizeof($results)];
+    }
+
+    public function selectById($id, $cast = true{{#@isComposite}}, $set_sub_items = true{{/@isComposite}})
+    {
+        $result = Repository::getDB()->selectOne(self::$table, self::getSelectedFields(), '{{@fields.primaryKey.rawName}} = :id', ['id' => $id]);
+        if($result) { $this->processRow($result, 0, ['cast' => $cast{{#@isComposite}}, 'set_sub_items' => $set_sub_items{{/@isComposite}}]); }
+        return $result;
+    }
+
+    public function insert({{@className}} ${{@objectName}})
+    {
+        $db = Repository::getDB();
+        $db->insert(self::$table, self::getFieldsToInsert(${{@objectName}}));
+        ${{@objectName}}->set{{@fields.primaryKey.PropertyName}}($db->getLastInsertId());
+        return true;
+    }
+
+    public function update({{@className}} ${{@objectName}})
+    {
+        return Repository::getDB()->update(self::$table, self::getFieldsToInsert(${{@objectName}}), '{{@fields.primaryKey.rawName}} = :id', ['id' => ${{@objectName}}->get{{@fields.primaryKey.PropertyName}}()]);
+    }
+
+    public function delete($id) { return Repository::getDB()->delete(self::$table, '{{@fields.primaryKey.rawName}} = :id', ['id' => $id]); }
+}

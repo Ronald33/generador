@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editor de Tablas</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <form action="generate.php" method="post">
+        <div class="header">
+            <h1>Generador de código</h1>
+            <div class="controls">
+                <button type="button" onclick="toggleAll(true)">Seleccionar Todas</button>
+                <button type="button" onclick="toggleAll(false)">Deseleccionar Todas</button>
+                <button type="submit">Enviar</button>
+            </div>
+        </div>
+    
+        <div style="margin-top: 60px;">
+            {{#tables}}
+            <div class="table-container">
+                <label class="title-label">
+                    <input type="checkbox" name="data[{{@index}}][@include]" value="1" checked>
+                    <span class="title-table">Tabla: {{@tableName}}</span>
+                </label>
+
+                <div class="row">
+                    <div class="column">
+                        <h3>Datos generales</h3>
+                        <table>
+                            <tr>
+                                <th>Campo</th>
+                                <th>Valor</th>
+                            </tr>
+                            <tr>
+                                <td>className</td>
+                                <td>
+                                    <input type="text" name="data[{{@index}}][@className]" value="{{@className}}" data-type="className" data-ref="{{@className}}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>objectName</td>
+                                <td>
+                                    <input type="text" name="data[{{@index}}][@objectName]" value="{{@objectName}}" data-type="objectName" data-ref="{{@className}}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>plural</td>
+                                <td>
+                                    <input type="text" name="data[{{@index}}][@plural]" value="{{@plural}}">
+                                </td>
+                            </tr>
+                        </table>
+                        <!-- Hidden extras -->
+                        <input type="hidden" name="data[{{@index}}][@tableName]" value="{{@tableName}}">
+                        <input type="hidden" name="data[{{@index}}][@primaryKey]" value="{{@primaryKey}}">
+                        <input type="hidden" name="data[{{@index}}][@isComposite]" value="{{#@isComposite}}1{{/@isComposite}}{{^@isComposite}}0{{/@isComposite}}">
+                    </div>
+
+                <div class="column">
+                    <h3>Campos (Primary Key y Primitives)</h3>
+                    <table>
+                        <tr>
+                            <th>rawName</th>
+                            <th>propertyName</th>
+                        </tr>
+
+                        {{#@fields.primaryKey}}
+                        <tr>
+                            <td class="reference">{{rawName}}</td>
+                            <td>
+                                <input type="text" name="data[{{@index}}][@fields][primaryKey][propertyName]" value="{{propertyName}}">
+                            </td>
+                        </tr>
+                        <!-- Hidden fields -->
+                        <input type="hidden" name="data[{{@index}}][@fields][primaryKey][rawName]" value="{{rawName}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primaryKey][type]" value="{{type}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primaryKey][typeParameter]" value="{{typeParameter}}">
+                        {{/@fields.primaryKey}}
+
+                        {{#@fields.primitives}}
+                        <tr>
+                            <td class="reference">{{rawName}}</td>
+                            <td><input type="text" name="data[{{@index}}][@fields][primitives][{{index}}][propertyName]" value="{{propertyName}}"></td>
+                        </tr>
+                        <!-- Hidden fields -->
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][rawName]" value="{{rawName}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][type]" value="{{type}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][typeParameter]" value="{{typeParameter}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][allowNull]" value="{{allowNull}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_int]" value="{{is_int}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_char]" value="{{is_char}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_text]" value="{{is_text}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_enum]" value="{{is_enum}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_date]" value="{{is_date}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_tinyint]" value="{{is_tinyint}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][primitives][{{index}}][is_unique]" value="{{is_unique}}">
+                        {{/@fields.primitives}}
+                    </table>
+                </div>
+
+                <div class="column">
+                    <h3>Objects</h3>
+                    <table>
+                        <tr>
+                            <th>rawName</th>
+                            <th>className</th>
+                            <th>objectName</th>
+                        </tr>
+
+                        {{#@fields.objects}}
+                        <tr>
+                            <td class="reference">{{rawName}}</td>
+                            <td>
+                                <input type="text" name="data[{{@index}}][@fields][objects][{{index}}][className]" value="{{className}}" data-type="className" data-ref="{{className}}">
+                            </td>
+                            <td>
+                                <input type="text" name="data[{{@index}}][@fields][objects][{{index}}][objectName]" value="{{objectName}}" data-type="objectName" data-ref="{{className}}">
+                            </td>
+                        </tr>
+                        <!-- Hidden fields -->
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][rawName]" value="{{rawName}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][tableName]" value="{{tableName}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][primaryKey]" value="{{primaryKey}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][type]" value="{{type}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][typeParameter]" value="{{typeParameter}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][allowNull]" value="{{allowNull}}">
+                        <input type="hidden" name="data[{{@index}}][@fields][objects][{{index}}][isComposite]" value="{{isComposite}}">
+                        {{/@fields.objects}}
+                    </table>
+                </div>
+            </div>
+        </div>
+        {{/tables}}
+    </div>
+<!-- 
+    <button type="submit">Generar Código</button> -->
+    </form>
+    <script type="text/javascript" src="scripts.js"></script>
+</body>
+</html>

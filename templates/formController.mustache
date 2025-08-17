@@ -1,0 +1,43 @@
+(function(){
+    "use strict";
+
+    angular.module('app').controller('{{@className}}FormController', {{@objectName}}FormController);
+
+    {{@objectName}}FormController.$inject = ['$uibModalInstance', 'Res{{@className}}', 'Helper', '{{@objectName}}'];
+    function {{@objectName}}FormController($uibModalInstance, Res{{@className}}, Helper, {{@objectName}})
+    {
+        var vm = this;
+
+        vm.cerrar = cerrar;
+        vm.guardar = guardar;
+
+        _init();
+
+        function _init()
+        {
+            if({{@objectName}})
+            {
+                vm.action = 'Editar';
+                Res{{@className}}.get({id: {{@objectName}}.id}, function(response){
+                    vm.{{@objectName}} = response;
+                });
+            }
+            else
+            {
+                vm.action = 'Agregar';
+                vm.{{@objectName}} = {};
+            }
+        }
+
+        function cerrar() { $uibModalInstance.dismiss('cancel'); }
+
+        function guardar()
+        {
+            var item = angular.copy(vm.{{@objectName}});
+            {{#@fields.primitives}}
+            {{#is_date}}{{#allow_null}}if(item.{{propertyName}}) { item.fecha = vm.{{@objectName}}.{{propertyName}}.unix(); }{{/allow_null}}{{^allow_null}}item.fecha = vm.{{@objectName}}.{{propertyName}}.unix();{{/allow_null}}{{/is_date}}
+            {{/@fields.primitives}}
+            Helper.guardar_modal(Res{{@className}}, item, 'El {{@objectName}} fue guardado correctamente', 'El {{@objectName}} no pudo ser guardado', vm, $uibModalInstance);
+        }
+    }
+})();

@@ -1,0 +1,63 @@
+<?php
+abstract class {{@className}}Helper
+{
+    public static function castTo{{@className}}($object{{#@isComposite}}, $set_sub_items = true{{/@isComposite}}, $id = NULL)
+    {
+        ${{@objectName}} = Helper::cast('{{@className}}', $object);
+
+        if($id === NULL)
+        {
+            // Set values by default
+        }
+        else
+        {
+
+        }
+
+        {{#@isComposite}}
+        if($set_sub_items)
+        {
+            {{#@fields.objects}}
+            {{#allowNull}}if(isset($object->{{objectName}})) { {{/allowNull}}${{@objectName}}->set{{ObjectName}}({{ObjectName}}Helper::castTo{{ObjectName}}($object->{{objectName}}{{#isComposite}}, true{{/isComposite}}, isset($object->{{objectName}}->id) ? $object->{{objectName}}->id : NULL));{{#allowNull}} }{{/allowNull}}
+            {{/@fields.objects}}
+
+            if($id === NULL)
+            {
+                // Set values by default
+            }
+            else
+            {
+
+            }
+        }
+        {{/@isComposite}}
+        {{^@isComposite}}
+        {{#@fields.objects}}
+        {{#allowNull}}if(isset($object->{{objectName}})) { {{/allowNull}}${{@objectName}}->set{{ObjectName}}({{ObjectName}}Helper::castTo{{ObjectName}}($object->{{objectName}}{{#@isComposite}}, true{{/@isComposite}}, isset($object->{{objectName}}->id) ? $object->{{objectName}}->id : NULL));{{#allowNull}} }{{/allowNull}}
+        {{/@fields.objects}}
+        {{/@isComposite}}
+
+        return ${{@objectName}};
+    }
+
+    public static function fillValidator($validator, $data, $id = NULL)
+    {
+        {{#@fields.primitives}}
+        {{#is_enum}}
+        $extrasDAO = new ExtrasDAO();
+        ${{propertyName}}s = $extrasDAO->getEnumValues('{{@tableName}}', '{{rawName}}')['data'];
+        {{/is_enum}}
+        $validator->addInputFromObject('{{PropertyName}}', $data, '{{propertyName}}'{{#allowNull}}, true{{/allowNull}}){{#is_char}}->addRule('isAlphanumericAndSpaces')->addRule('minLengthIs', 2)->addRule('maxLengthIs', {{typeParameter}}){{/is_char}}{{#is_text}}->addRule('isAlphanumericAndSpaces'){{/is_text}}{{#is_unique}}->addRule('isUnique', '{{@tableName}}', '{{rawName}}', isset($id) ? '{{@fields.primaryKey.rawName}} != ' . $id : '1'){{/is_unique}}{{#is_enum}}->addRule('isIn', ${{propertyName}}s){{/is_enum}}{{#is_date}}->addRule('isPositiveOrZero'){{/is_date}}{{#is_int}}->addRule('isPositive'){{/is_int}};
+        {{/@fields.primitives}}
+
+        {{#@fields.objects}}
+        ${{objectName}}Id = (isset($data->{{objectName}}) && isset($data->{{objectName}}->id)) ? $data->{{objectName}}->id : NULL;
+        $validator->addInput('{{ObjectName}}', ${{objectName}}Id{{#allowNull}}, true{{/allowNull}})->addRule(['rowExists', 'Ingrese un {{objectName}} válido'], '{{tableName}}', '{{primaryKey}}');
+        {{/@fields.objects}}
+
+        if($id != NULL) // For edit cases
+        {
+
+        }
+    }
+}

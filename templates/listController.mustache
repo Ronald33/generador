@@ -1,0 +1,51 @@
+(function(){
+    "use strict";
+    angular.module('app').controller('{{@className}}ListController', {{@objectName}}ListaController);
+
+    {{@objectName}}ListaController.$inject = ['Res{{@className}}', '$uibModal', 'Helper'];
+    function {{@objectName}}ListaController(Res{{@className}}, $uibModal, Helper)
+    {
+        var vm = this;
+        
+        vm.abrir_form = abrir_form;
+        vm.requestDataTable = requestDataTable;
+        vm.eliminar = eliminar;
+
+        _init();
+
+        function _init()
+        {
+            requestDataTable();
+        }
+
+        function abrir_form({{@objectName}})
+        {
+            var modalInstance = $uibModal.open({
+                templateUrl: 'partials/{{@objectName}}/form.html', 
+                controller: '{{@className}}FormController', 
+                controllerAs: 'vm', 
+                bindToController: true, 
+                size: 'lg', 
+                resolve: { {{@objectName}}: function() { return {{@objectName}} || null; } }
+            });
+
+            modalInstance.result.then(function(response){
+                if({{@objectName}}) { Helper.updateObject({{@objectName}}, response); }
+                else { vm.{{@plural}}.push(response); }
+            }, angular.noop);
+        }
+
+        function requestDataTable()
+        {
+            Res{{@className}}.query().$promise.then(function(response){
+                vm.{{@plural}} = response.data;
+                vm.displayCollection = [].concat(vm.{{@plural}});
+            });
+        }
+
+        function eliminar({{@objectName}})
+        {
+            Helper.eliminar(Res{{@className}}, {{@objectName}}, vm.{{@plural}}, 'Se eliminará el {{@objectName}}: <b>' + {{@objectName}}.nombre + '</b>, ¿Desea continuar?', 'La {{@objectName}} fue eliminada correctamente');
+        }
+    }
+})();

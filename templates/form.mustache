@@ -1,0 +1,49 @@
+{{=<% %>=}}
+<form name="form" ng-submit="vm.guardar()">
+    <div class="modal-header bg-primary">
+        <h3 class="modal-title">{{vm.action}} <%@objectName%></h3>
+    </div>
+    <div class="modal-body">
+        <%#@fields.primitives%>
+        <div class="form-group">
+            <label for="<%propertyName%>" class="control-label">
+                <%PropertyName%><%^allowNull%><span class="text-danger">*</span><%/allowNull%>
+            </label>
+            <%#is_char%>
+            <input type="text" name="<%propertyName%>" id="<%propertyName%>" class="form-control" ng-model="vm.<%@objectName%>.<%propertyName%>" minlength="1" maxlength="<%typeParameter%>"<%^allowNull%> required<%/allowNull%><%#index_is_zero%> autofocus<%/index_is_zero%> />
+            <%/is_char%><%#is_text%>
+            <textarea class="form-control" name="<%propertyName%>" ng-model="vm.<%@objectName%>.<%propertyName%>"<%^allowNull%> required<%/allowNull%><%#index_is_zero%> autofocus<%/index_is_zero%>></textarea>
+            <%/is_text%><%#is_int%>
+            <input type="number" step="0.01" name="<%propertyName%>" id="<%propertyName%>" class="form-control" ng-model="vm.<%@objectName%>.<%propertyName%>"<%^allowNull%> required<%/allowNull%><%#index_is_zero%> autofocus<%/index_is_zero%>>
+            <%/is_int%><%#is_enum%>
+            <div class="btn-group btn-group-justified">
+                <label ng-repeat="tipo in vm.tipos_de_<%@objectName%>" class="btn btn-default text-capitalize" ng-model="vm.<%@objectName%>.<%propertyName%>" uib-btn-radio="'{{tipo}}'">{{tipo | capitalize}}</label>
+            </div>
+            <%/is_enum%><%#is_date%>
+            <input date-range-picker options="daterangepicker.opts.single" class="form-control date-picker" type="text" ng-model="vm.<%@objectName%>.<%propertyName%>"<%^allowNull%> required<%/allowNull%>>
+            <%/is_date%><%#is_tinyint%>
+            <div class="btn-group btn-group-justified">
+                <label class="btn btn-default" ng-model="vm.<%@objectName%>.<%propertyName%>" uib-btn-radio="true">Sí</label>
+                <label class="btn btn-default" ng-model="vm.<%@objectName%>.<%propertyName%>" uib-btn-radio="false">No</label>
+            </div><%/is_tinyint%>
+        </div>
+        <%/@fields.primitives%>
+        <%#@fields.objects%>
+        <div class="form-group">
+            <label for="<%objectName%>" class="control-label">
+                <%ObjectName%><%^allowNull%><span class="text-danger">*</span><%/allowNull%>
+            </label>
+            <select name="<%objectName%>" id="<%objectName%>" class="form-control" ng-model="vm.<%@objectName%>.<%objectName%>" ng-options="<%objectName%> as <%objectName%>.nombre for <%objectName%> in vm.<%objectName%>s track by <%objectName%>.id"<%^allowNull%> required<%/allowNull%><%#index_is_zero%> autofocus<%/index_is_zero%>>
+                <option value="">Seleccione una <%objectName%></option>
+            </select>
+        </div>
+        <%/@fields.objects%>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger pull-left" ng-click="vm.cerrar()">Cerrar</button>
+        <button type="submit" class="btn btn-success pull-right" ng-disabled="form.$invalid">Guardar</button>
+    </div>
+    <div class="container-fluid">
+        <show-errors errors="vm.errors"></show-errors>
+    </div>
+</form>

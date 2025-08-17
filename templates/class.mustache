@@ -1,0 +1,24 @@
+<?php
+class {{@className}} implements JsonSerializable
+{
+    private ${{@fields.primaryKey.propertyName}};
+    {{#@fields.primitives}}
+    private ${{propertyName}};
+    {{/@fields.primitives}}
+    {{#@fields.objects}}
+    private ${{objectName}};
+    {{/@fields.objects}}
+
+    public function get{{@fields.primaryKey.PropertyName}}() { return $this->{{@fields.primaryKey.propertyName}}; }
+    public function set{{@fields.primaryKey.PropertyName}}(${{@fields.primaryKey.propertyName}}) { $this->{{@fields.primaryKey.propertyName}} = ${{@fields.primaryKey.propertyName}}; }
+    {{#@fields.primitives}}
+    public function get{{PropertyName}}() { return $this->{{propertyName}}; }
+    public function set{{PropertyName}}(${{propertyName}}) { $this->{{propertyName}} = ${{propertyName}}; }
+    {{/@fields.primitives}}
+    {{#@fields.objects}}
+    public function get{{ObjectName}}() { return $this->{{objectName}}; }
+    public function set{{ObjectName}}(${{objectName}}) { $this->{{objectName}} = ${{objectName}}; }
+    {{/@fields.objects}}
+
+    public function jsonSerialize(): array { return array_merge(get_object_vars($this), ['__class' => get_class($this)]); }
+}
