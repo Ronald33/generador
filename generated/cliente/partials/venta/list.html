@@ -1,0 +1,104 @@
+<h1 class="page-header page-title">
+    Lista de ventas
+    <button class="btn btn-default pull-right" ng-click="vm.abrir_form()">Agregar venta</button>
+</h1>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered table-hover my-table" st-safe-src="vm.ventas" st-table="vm.displayCollection" st-set-filter="myFilter">
+        <thead>
+            <tr class="bg-primary">
+                <th st-sort="id" st-sort-default="reverse" class="td-id">Id</th>
+                <th st-sort="fechaGuardado">FechaGuardado</th>
+                <th st-sort="anulado">Anulado</th>
+                <th st-sort="editable">Editable</th>
+                <th st-sort="vendedor.nombre">Vendedor</th>
+                <th st-sort="terminal.nombre">Terminal</th>
+                <th class="two-icons">&nbsp;</th>
+            </tr>
+            <tr>
+                <th><input type="number" min="0" step="1" class="input-sm form-control" st-search="id" /></th>
+                <th>
+                    <input type="hidden" ng-model="vm.fechaGuardado" st-date-search="fechaGuardado" />
+                    <div class="input-group input-sm">
+                        <input date-range-picker options="daterangepicker.opts.range" class="form-control date-picker" type="text" ng-model="vm.fechaGuardado" />
+                        <span class="input-group-btn">
+                            <button class="btn btn-default" type="button" ng-click="resetDateRange(vm, 'fechaGuardado')">
+                                <span class="glyphicon glyphicon-ban-circle"></span>
+                            </button>
+                        </span>
+                    </div>
+                </th>
+                <th>
+                    <select class="form-control" st-search="anulado">
+                        <option value="" selected>Seleccione</option>
+                        <option value="true">Si</option>
+                        <option value="false">No</option>
+                    </select>
+                </th>
+                <th>
+                    <select class="form-control" st-search="editable">
+                        <option value="" selected>Seleccione</option>
+                        <option value="true">Si</option>
+                        <option value="false">No</option>
+                    </select>
+                </th>
+                <th>
+                    <select class="form-control" id="vendedor" ng-model="vm.vendedor" ng-options="vendedor as vendedor.nombre for vendedor in vm.usuarios | orderBy: 'id' track by vendedor.id" st-search="vendedor.id">
+                        <option value="">Seleccione</option>
+                    </select>
+                </th>
+                <th>
+                    <select class="form-control" id="terminal" ng-model="vm.terminal" ng-options="terminal as terminal.nombre for terminal in vm.terminales | orderBy: 'id' track by terminal.id" st-search="terminal.id">
+                        <option value="">Seleccione</option>
+                    </select>
+                </th>
+                <th>
+                    <button class="btn btn-xs btn-success" ng-click="vm.requestDataTable()">
+                        <span class="glyphicon glyphicon-refresh"></span>
+                    </button>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr ng-repeat="venta in vm.displayCollection">
+                <td>{{venta.id}}</td>
+                <td>
+                    {{venta.fechaGuardado | myDateTime}}
+                </td>
+                <td>
+                    <span class="label label-{{venta.anulado ? 'success' : 'danger'}}">
+                        {{venta.anulado ? 'Habilitado' : 'Deshabilitado'}}
+                    </span>
+                </td>
+                <td>
+                    <span class="label label-{{venta.editable ? 'success' : 'danger'}}">
+                        {{venta.editable ? 'Habilitado' : 'Deshabilitado'}}
+                    </span>
+                </td>
+                <td>{{venta.vendedor.nombre}}</td>
+                <td>{{venta.terminal.nombre}}</td>
+                <td>
+                    <ul class="list-inline">
+                        <li>
+                            <button title="Editar venta #{{venta.id}}" class="btn btn-xs btn-warning" ng-click="vm.abrir_form(venta)">
+                                <span class="glyphicon glyphicon-pencil"></span>
+                            </button>
+                        </li>
+                        <li>
+                            <button title="Eliminar venta #{{venta.id}}" class="btn btn-xs btn-danger" ng-click="vm.eliminar(venta)">
+                                <span class="glyphicon glyphicon-trash"></span>
+                            </button>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="text-center">
+                    <div st-pagination="" st-items-by-page="itemsByPage" st-displayed-pages="displayedPages"></div>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
