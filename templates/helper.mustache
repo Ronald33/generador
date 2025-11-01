@@ -1,41 +1,23 @@
 <?php
 abstract class {{@className}}Helper
 {
-    public static function castTo{{@className}}($object{{#@isComposite}}, $set_sub_items = true{{/@isComposite}}, $id = NULL)
+    public static function castTo{{@className}}($object, $id = NULL)
     {
         ${{@objectName}} = Helper::cast('{{@className}}', $object);
+
+        {{#@fields.objects}}{{^allowNull}}
+        ${{@objectName}}->set{{ObjectName}}(Helper::cast('{{className}}', $object->{{objectName}}));
+        {{/allowNull}}{{/@fields.objects}}
+
+        {{#@fields.objects}}{{#allowNull}}
+        if(isset($object->{{objectName}})) { ${{@objectName}}->set{{ObjectName}}(Helper::cast('{{className}}', $object->{{objectName}})); }
+        {{/allowNull}}{{/@fields.objects}}
 
         if($id === NULL)
         {
             // Set values by default
+            // ${{@objectName}}->setField(valueByDefault);
         }
-        else
-        {
-
-        }
-
-        {{#@isComposite}}
-        if($set_sub_items)
-        {
-            {{#@fields.objects}}
-            {{#allowNull}}if(isset($object->{{objectName}})) { {{/allowNull}}${{@objectName}}->set{{ObjectName}}({{ObjectName}}Helper::castTo{{ObjectName}}($object->{{objectName}}{{#isComposite}}, true{{/isComposite}}, isset($object->{{objectName}}->id) ? $object->{{objectName}}->id : NULL));{{#allowNull}} }{{/allowNull}}
-            {{/@fields.objects}}
-
-            if($id === NULL)
-            {
-                // Set values by default
-            }
-            else
-            {
-
-            }
-        }
-        {{/@isComposite}}
-        {{^@isComposite}}
-        {{#@fields.objects}}
-        {{#allowNull}}if(isset($object->{{objectName}})) { {{/allowNull}}${{@objectName}}->set{{ObjectName}}({{ObjectName}}Helper::castTo{{ObjectName}}($object->{{objectName}}{{#@isComposite}}, true{{/@isComposite}}, isset($object->{{objectName}}->id) ? $object->{{objectName}}->id : NULL));{{#allowNull}} }{{/allowNull}}
-        {{/@fields.objects}}
-        {{/@isComposite}}
 
         return ${{@objectName}};
     }
@@ -47,7 +29,7 @@ abstract class {{@className}}Helper
         $extrasDAO = new ExtrasDAO();
         ${{propertyName}}s = $extrasDAO->getEnumValues('{{@tableName}}', '{{rawName}}')['data'];
         {{/is_enum}}
-        $validator->addInputFromObject('{{PropertyName}}', $data, '{{propertyName}}'{{#allowNull}}, true{{/allowNull}}){{#is_char}}->addRule('isAlphanumericAndSpaces')->addRule('minLengthIs', 2)->addRule('maxLengthIs', {{typeParameter}}){{/is_char}}{{#is_text}}->addRule('isAlphanumericAndSpaces'){{/is_text}}{{#is_unique}}->addRule('isUnique', '{{@tableName}}', '{{rawName}}', isset($id) ? '{{@fields.primaryKey.rawName}} != ' . $id : '1'){{/is_unique}}{{#is_enum}}->addRule('isIn', ${{propertyName}}s){{/is_enum}}{{#is_date}}->addRule('isPositiveOrZero'){{/is_date}}{{#is_int}}->addRule('isPositive'){{/is_int}};
+        ${{propertyName}}Input = $validator->addInputFromObject('{{PropertyName}}', $data, '{{propertyName}}'{{#allowNull}}, true{{/allowNull}}){{#is_char}}->addRule('isAlphanumericAndSpaces')->addRule('minLengthIs', 2)->addRule('maxLengthIs', {{typeParameter}}){{/is_char}}{{#is_text}}->addRule('isAlphanumericAndSpaces'){{/is_text}}{{#is_enum}}->addRule('isIn', ${{propertyName}}s){{/is_enum}}{{#is_date}}->addRule('isPositiveOrZero'){{/is_date}}{{#is_int}}->addRule('isPositive'){{/is_int}};
         {{/@fields.primitives}}
 
         {{#@fields.objects}}
@@ -55,9 +37,31 @@ abstract class {{@className}}Helper
         $validator->addInput('{{ObjectName}}', ${{objectName}}Id{{#allowNull}}, true{{/allowNull}})->addRule(['rowExists', 'Ingrese un {{objectName}} válido'], '{{tableName}}', '{{primaryKey}}');
         {{/@fields.objects}}
 
-        if($id != NULL) // For edit cases
+        if($id == NULL)
         {
-
+            {{#@fields.primitives}}
+            {{#is_unique}}${{propertyName}}Input->addRule('isUnique', '{{@tableName}}', '{{rawName}}');{{/is_unique}}
+            {{/@fields.primitives}}
+        }
+        else
+        {
+            {{#@fields.primitives}}
+            {{#is_unique}}${{propertyName}}Input->addRule('isUnique', '{{@tableName}}', '{{rawName}}', '{{@fields.primaryKey.rawName}}', $id);{{/is_unique}}
+            {{/@fields.primitives}}
         }
     }
+
+    {{#@isComposite}}
+    public static function expandFieldsAndTables(&$fields, &$tables)
+    {
+        {{#@fields.objects}}{{^allowNull}}
+        $fields += {{className}}DAO::getSelectedFields('{{objectName}}' . MY_SEPARATOR);
+        array_push($tables, 'JOIN {{tableName}} ON {{primaryKey}} = {{rawName}}');
+        {{/allowNull}}{{/@fields.objects}}
+        {{#@fields.objects}}{{#allowNull}}
+        $fields += {{className}}DAO::getSelectedFields('{{objectName}}' . MY_SEPARATOR);
+        array_push($tables, 'LEFT JOIN {{tableName}} ON {{primaryKey}} = {{rawName}}');
+        {{/allowNull}}{{/@fields.objects}}
+    }
+    {{/@isComposite}}
 }

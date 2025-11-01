@@ -7,7 +7,7 @@
     {
         var vm = this;
         
-        vm.abrir_form = abrir_form;
+        vm.abrirForm = abrirForm;
         vm.requestDataTable = requestDataTable;
         vm.eliminar = eliminar;
 
@@ -18,7 +18,7 @@
             requestDataTable();
         }
 
-        function abrir_form({{@objectName}})
+        function abrirForm({{@objectName}})
         {
             var modalInstance = $uibModal.open({
                 templateUrl: 'partials/{{@objectName}}/form.html', 

@@ -11,6 +11,8 @@ foreach($tables as $data)
 {
     foreach($files as $key => $value)
     {
+        if($key == 'daos.mustache' && $data['@isComposite'] == 1) { continue; }
+        if($key == 'dao.mustache' && $data['@isComposite'] == 0) { continue; }
         $mustache = new Mustache\Engine();
         $path = str_replace('{{name}}', $data['@objectName'], $value['path']);
         $name = str_replace('{{name}}', $data['@className'], $value['name']);

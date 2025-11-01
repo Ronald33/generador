@@ -1,0 +1,75 @@
+<?php
+class {{@className}}DAO
+{
+    public static $table = '{{@tableName}}';
+    private static $pk = '{{@fields.primaryKey.rawName}}';
+
+    public static function getSelectedFields($prefix = '', $alias = NULL)
+    {
+        $alias = $alias ? $alias . '.' : '';
+
+        return [
+            $alias . '{{@fields.primaryKey.rawName}}' => $prefix . 'id',
+            {{#@fields.primitives}}
+            {{#is_date}}'UNIX_TIMESTAMP(' . $alias . '{{rawName}})' => $prefix . '{{propertyName}}',{{/is_date}}{{^is_date}}$alias . '{{rawName}}' => $prefix . '{{propertyName}}',{{/is_date}}
+            {{/@fields.primitives}}
+        ];
+    }
+
+    private static function getFieldsToInsert({{@className}} ${{@objectName}}, $is_new = true)
+    {
+        $fields = 
+        [
+            {{#@fields.primitives}}
+            '{{rawName}}' => {{#is_date}}{{#allowNull}}${{@objectName}}->get{{PropertyName}}() == NULL ? NULL : Helper::getDateTimeFromTimestamp(${{@objectName}}->get{{PropertyName}}()), {{/allowNull}}{{^allowNull}}Helper::getDateTimeFromTimestamp(${{@objectName}}->get{{PropertyName}}()), {{/allowNull}}{{/is_date}}{{^is_date}}${{@objectName}}->get{{PropertyName}}(),{{/is_date}}
+            {{/@fields.primitives}}
+        ];
+
+        if($is_new)
+        {
+            // $fields['{{@prefix}}field'] = ${{@objectName}}->getField();
+        }
+
+        return $fields;
+    }
+
+    private function processRow(&$row, $key, $cast = true)
+    {
+        $row->id = (int) $row->id;
+        {{#@fields.primitives}}
+        {{#is_int}}$row->{{propertyName}} = (int) $row->{{propertyName}};{{/is_int}}
+        {{#is_tinyint}}$row->{{propertyName}} = (bool) $row->{{propertyName}};{{/is_tinyint}}
+        {{/@fields.primitives}}
+
+        if($cast) { $row = Helper::cast('{{@className}}', $row); }
+    }
+
+    public function selectAll($cast = true)
+    {
+        $results = Repository::getDB()->getRows(self::$table, self::getSelectedFields(), '', [], 'ORDER BY ' . self::$pk . ' DESC');
+        array_walk($results, [$this, 'processRow'], $cast);
+        return ['data' => $results, 'total' => sizeof($results)];
+    }
+
+    public function selectById($id, $cast = true)
+    {
+        $result = Repository::getDB()->getRow(self::$table, self::getSelectedFields(), self::$pk . ' = :id', ['id' => $id]);
+        if($result) { $this->processRow($result, 0, $cast); }
+        return $result;
+    }
+
+    public function insert({{@className}} ${{@objectName}})
+    {
+        $db = Repository::getDB();
+        $db->insert(self::$table, self::getFieldsToInsert(${{@objectName}}));
+        ${{@objectName}}->set{{@fields.primaryKey.PropertyName}}($db->getLastInsertId());
+        return true;
+    }
+
+    public function update({{@className}} ${{@objectName}})
+    {
+        return Repository::getDB()->update(self::$table, self::getFieldsToInsert(${{@objectName}}, false), self::$pk . ' = :id', ['id' => ${{@objectName}}->get{{@fields.primaryKey.PropertyName}}()]);
+    }
+
+    public function delete($id) { return Repository::getDB()->delete(self::$table, self::$pk . ' = :id', ['id' => $id]); }
+}
